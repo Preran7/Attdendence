@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #4a90e2;
+            outline: none;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #4a90e2, #3a7bc8);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #4a90e2;
+            display: none;
+        }
+        
+        .result h2 {
+            margin-top: 0;
+            color: #333;
+            font-size: 22px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .result-value {
+            font-weight: 700;
+        }
+        
+        .percentage {
+            font-size: 32px;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 700;
+        }
+        
+        .high {
+            color: #28a745;
+        }
+        
+        .medium {
+            color: #ffc107;
+        }
+        
+        .low {
+            color: #dc3545;
+        }
+        
+        .error {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .icon {
+            display: inline-block;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Attendance Calculator</h1>
+        
+        <form id="attendance-form">
+            <div class="form-group">
+                <label for="days-present">No. of Days Present</label>
+                <input type="number" id="days-present" min="0" required>
+                <div class="error" id="present-error">Please enter a valid number</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="days-absent">No. of Days Absent</label>
+                <input type="number" id="days-absent" min="0" required>
+                <div class="error" id="absent-error">Please enter a valid number</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="total-absentees">Total No. of Absentees</label>
+                <input type="number" id="total-absentees" min="0" required>
+                <div class="error" id="absentees-error">Please enter a valid number</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="total-days">Total No. of Days</label>
+                <input type="number" id="total-days" min="1" required>
+                <div class="error" id="total-error">Please enter a valid number greater than 0</div>
+            </div>
+            
+            <button type="submit">Calculate Attendance</button>
+        </form>
+        
+        <div class="result" id="result">
+            <h2>Attendance Summary</h2>
+            
+            <div class="result-item">
+                <span class="result-label"><span class="icon">✅</span>Days Present:</span>
+                <span class="result-value" id="result-present">0</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label"><span class="icon">❌</span>Days Absent:</span>
+                <span class="result-value" id="result-absent">0</span>
+            </div>
+            
+            <div class="percentage" id="result-percentage">0%</div>
+            
+            <div class="result-item">
+                <span class="result-label"><span class="icon">👥</span>Total Absentees:</span>
+                <span class="result-value" id="result-absentees">0</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label"><span class="icon">📅</span>Total Days:</span>
+                <span class="result-value" id="result-total">0</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('attendance-form');
+            const resultDiv = document.getElementById('result');
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get input values
+                const daysPresent = parseInt(document.getElementById('days-present').value);
+                const daysAbsent = parseInt(document.getElementById('days-absent').value);
+                const totalAbsentees = parseInt(document.getElementById('total-absentees').value);
+                const totalDays = parseInt(document.getElementById('total-days').value);
+                
+                // Validate inputs
+                let isValid = true;
+                
+                if (isNaN(daysPresent) || daysPresent < 0) {
+                    document.getElementById('present-error').style.display = 'block';
+                    isValid = false;
+                } else {
+                    document.getElementById('present-error').style.display = 'none';
+                }
+                
+                if (isNaN(daysAbsent) || daysAbsent < 0) {
+                    document.getElementById('absent-error').style.display = 'block';
+                    isValid = false;
+                } else {
+                    document.getElementById('absent-error').style.display = 'none';
+                }
+                
+                if (isNaN(totalAbsentees) || totalAbsentees < 0) {
+                    document.getElementById('absentees-error').style.display = 'block';
+                    isValid = false;
+                } else {
+                    document.getElementById('absentees-error').style.display = 'none';
+                }
+                
+                if (isNaN(totalDays) || totalDays <= 0) {
+                    document.getElementById('total-error').style.display = 'block';
+                    isValid = false;
+                } else {
+                    document.getElementById('total-error').style.display = 'none';
+                }
+                
+                if (!isValid) return;
+                
+                // Calculate attendance percentage
+                const attendancePercentage = (daysPresent / totalDays) * 100;
+                
+                // Display results
+                document.getElementById('result-present').textContent = daysPresent;
+                document.getElementById('result-absent').textContent = daysAbsent;
+                document.getElementById('result-absentees').textContent = totalAbsentees;
+                document.getElementById('result-total').textContent = totalDays;
+                
+                const percentageElement = document.getElementById('result-percentage');
+                percentageElement.textContent = attendancePercentage.toFixed(1) + '%';
+                
+                // Apply color based on attendance percentage
+                if (attendancePercentage >= 85) {
+                    percentageElement.className = 'percentage high';
+                } else if (attendancePercentage >= 70) {
+                    percentageElement.className = 'percentage medium';
+                } else {
+                    percentageElement.className = 'percentage low';
+                }
+                
+                // Show result section
+                resultDiv.style.display = 'block';
+                
+                // Scroll to result
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
